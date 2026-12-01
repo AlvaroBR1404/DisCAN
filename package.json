@@ -1,0 +1,16 @@
+{
+  "name": "discam",
+  "version": "1.0.0",
+  "description": "DisCAM — Compartilhamento de tela estilo Discord com filtro real de áudio do Discord e suporte a PiP no iPhone",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "build:agent": "dotnet build audio-agent/DisCAM.AudioAgent.csproj -c Release",
+    "start:agent": "dotnet run --project audio-agent/DisCAM.AudioAgent.csproj -c Release"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

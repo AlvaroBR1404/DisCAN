@@ -1,0 +1,8 @@
+{
+  "provider": "standard",
+  "urls": "turn:SEU-SERVIDOR-TURN:3478",
+  "username": "SEU_USUARIO",
+  "credential": "SUA_SENHA",
+  "cfKeyId": "",
+  "cfApiToken": ""
+}

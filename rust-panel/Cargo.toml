@@ -1,0 +1,15 @@
+[package]
+name = "discam-panel"
+version = "1.1.0"
+edition = "2021"
+description = "DisCAM 1.1 — Painel Desktop Nativo em Rust (Servidor WebRTC + WASAPI Filtro Discord + Túnel HTTPS)"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[dependencies]
+# Zero external crates: pure Rust std + native Win32 / WASAPI FFI for minimal RAM/CPU footprint!

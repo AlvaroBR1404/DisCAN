@@ -1,0 +1,729 @@
+/* ==========================================================================
+   DisCAM 1.1 — Discord-Style Full-Bleed PC Streamer Panel (Floating HUD)
+   ========================================================================== */
+
+:root {
+  --bg-void: #0e0f11;
+  --bg-glass: rgba(30, 31, 34, 0.84);
+  --bg-glass-strong: rgba(24, 25, 28, 0.94);
+  --bg-elevated: #2b2d31;
+  --bg-hover: #35373c;
+  --border-glass: rgba(255, 255, 255, 0.09);
+
+  --text-main: #f2f3f5;
+  --text-sub: #b5bac1;
+  --text-muted: #949ba4;
+
+  --blurple: #5865f2;
+  --blurple-hover: #4752c4;
+  --green: #23a559;
+  --green-bg: rgba(35, 165, 89, 0.2);
+  --red: #da373c;
+  --red-hover: #b82c31;
+  --amber: #f0b232;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--text-main);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ================= 100% Full-Viewport Stage ================= */
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 40%, #1a1c22 0%, #0d0e10 70%);
+  overflow: hidden;
+}
+
+.full-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* Auto-fade floating HUD when mouse is idle during active stream */
+.viewport.hud-idle .hud-floating,
+.viewport.hud-idle .floating-popover {
+  opacity: 0.08;
+  transition: opacity 0.45s ease;
+}
+
+.viewport.hud-idle .hud-floating:hover,
+.viewport.hud-idle .floating-popover:hover {
+  opacity: 1;
+}
+
+/* ================= Idle & Economy Overlays ================= */
+.idle-overlay,
+.eco-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 2;
+}
+
+.idle-card,
+.eco-card {
+  max-width: 480px;
+  width: 100%;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.idle-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 15px;
+  background: var(--blurple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.idle-logo svg {
+  width: 26px;
+  height: 26px;
+}
+
+.engine-tag,
+.eco-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(88, 101, 242, 0.18);
+  color: #99a2ff;
+  margin-bottom: 8px;
+}
+
+.eco-badge {
+  background: var(--green-bg);
+  color: #6ee79a;
+}
+
+.idle-card h1,
+.eco-card h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.idle-card p,
+.eco-card p {
+  margin: 0 0 18px;
+  color: var(--text-sub);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.quick-profile-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.input-chip {
+  flex: 1;
+  background: #141518;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  padding: 5px 10px;
+}
+
+.input-chip label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.input-chip input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  padding: 2px 0 0;
+}
+
+.idle-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ================= Discord Buttons ================= */
+.discord-btn {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.discord-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.discord-btn.lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 13.5px;
+}
+
+.discord-btn.blurple {
+  background: var(--blurple);
+  color: #fff;
+}
+
+.discord-btn.blurple:hover {
+  background: var(--blurple-hover);
+}
+
+.discord-btn.secondary {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+}
+
+.discord-btn.secondary:hover {
+  background: var(--bg-hover);
+}
+
+/* ================= Floating HUD Pills ================= */
+.hud-floating {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.25s ease;
+}
+
+.hud-floating.top-left {
+  top: 14px;
+  left: 14px;
+}
+
+.hud-floating.top-right {
+  top: 14px;
+  right: 14px;
+}
+
+.hud-floating.bottom-center {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  padding: 7px 10px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.live-pill {
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(218, 55, 60, 0.45);
+}
+
+.room-pill,
+.hud-icon-pill,
+.shield-pill {
+  height: 34px;
+  padding: 0 12px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.room-pill,
+.hud-icon-pill {
+  cursor: pointer;
+}
+
+.room-pill:hover,
+.hud-icon-pill:hover {
+  background: var(--bg-elevated);
+}
+
+.hud-icon-pill.active {
+  border-color: var(--blurple);
+  background: rgba(88, 101, 242, 0.22);
+}
+
+.hud-icon-pill svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hash {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.shield-pill {
+  background: rgba(35, 165, 89, 0.22);
+  border-color: rgba(35, 165, 89, 0.45);
+  color: #79f0a3;
+  font-size: 11.5px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot.online {
+  background: var(--green);
+}
+
+.dot.offline {
+  background: var(--text-muted);
+}
+
+/* ================= Bottom Dock Controls ================= */
+.dock-action {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.dock-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dock-action:hover {
+  background: var(--bg-hover);
+}
+
+.dock-action:active {
+  transform: scale(0.97);
+}
+
+.dock-action.blurple {
+  background: var(--blurple);
+  color: #fff;
+}
+
+.dock-action.blurple:hover {
+  background: var(--blurple-hover);
+}
+
+.dock-action.green-active {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: #7ef2a7;
+}
+
+.dock-action.danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.dock-action.danger:hover {
+  background: var(--red-hover);
+}
+
+.split-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-elevated);
+  border-radius: 999px;
+}
+
+.split-pill .dock-action {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.caret-btn {
+  height: 38px;
+  width: 28px;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+  background: transparent;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.caret-btn:hover {
+  background: var(--bg-hover);
+  color: #fff;
+}
+
+.mini-meter {
+  width: 38px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.mini-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width 0.06s linear;
+}
+
+.dock-select {
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ================= Floating Popovers (Members & Audio) ================= */
+.floating-popover {
+  position: absolute;
+  z-index: 25;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+.members-popover {
+  top: 56px;
+  right: 14px;
+  width: 248px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.audio-popover {
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 310px;
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.tiny-tag {
+  background: var(--bg-elevated);
+  color: var(--text-sub);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+}
+
+.tiny-tag.green {
+  background: var(--green-bg);
+  color: #79f0a3;
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 6px;
+  border-radius: 8px;
+}
+
+.member-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.member-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.m-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blurple);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-sub);
+}
+
+.m-badge.live {
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+}
+
+.audio-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.audio-opt {
+  width: 100%;
+  border: 1px solid var(--border-glass);
+  background: #17181b;
+  border-radius: 9px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.audio-opt strong {
+  display: block;
+  font-size: 12.5px;
+}
+
+.audio-opt small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.audio-opt.active {
+  border-color: var(--green);
+  background: rgba(35, 165, 89, 0.14);
+}
+
+.process-picker {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.discord-select {
+  width: 100%;
+  height: 34px;
+  background: #141518;
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  outline: none;
+}
+
+.icon-sq-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+
+/* ================= Modal & Toasts ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 390px;
+  background: #232428;
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.modal-box h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.modal-form,
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-form label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modal-form input {
+  height: 36px;
+  background: #141518;
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 0 10px;
+  outline: none;
+}
+
+.turn-msg {
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.toast-area {
+  position: fixed;
+  top: 58px;
+  left: 14px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-left: 3px solid var(--blurple);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.toast.ok {
+  border-left-color: var(--green);
+}
+
+.toast.warn {
+  border-left-color: var(--amber);
+}

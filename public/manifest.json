@@ -1,0 +1,10 @@
+{
+  "name": "DisCAM ♡ Nosso Cantinho",
+  "short_name": "DisCAM ♡",
+  "description": "Nosso cantinho de tela compartilhada sem eco do Discord e com PiP no iPhone",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#f9dce8",
+  "orientation": "any"
+}

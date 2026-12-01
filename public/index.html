@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DisCAM" />
+  <meta name="theme-color" content="#fcf8fa" />
+  <title>DisCAM</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Minimalist Coquette Entry Modal -->
+  <div id="joinModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="brand-mark" aria-hidden="true">
+        <!-- Minimalist fine-line Coquette bow mark -->
+        <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 15C16 6 5 6 4 13C3 19 13 21 22 16Z" />
+          <path d="M26 15C32 6 43 6 44 13C45 19 35 21 26 16Z" />
+          <path d="M22.5 17.5C19 23 15 27 11 29" />
+          <path d="M25.5 17.5C29 23 33 27 37 29" />
+          <circle cx="24" cy="15.5" r="2.5" fill="currentColor" />
+        </svg>
+      </div>
+
+      <div class="modal-header">
+        <h1>DisCAM</h1>
+        <p>Compartilhamento de tela privado</p>
+      </div>
+
+      <form id="joinForm" class="join-form">
+        <div class="field-group">
+          <label class="field-label" for="nicknameInput">Nome</label>
+          <input
+            id="nicknameInput"
+            type="text"
+            maxlength="28"
+            placeholder="Como quer aparecer"
+            autocomplete="nickname"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="roomInput">Sala</label>
+          <div class="room-input-row">
+            <input
+              id="roomInput"
+              type="text"
+              maxlength="32"
+              placeholder="sala-principal"
+              autocomplete="off"
+              required
+            />
+            <button type="button" id="randomRoomBtn" class="btn-ghost" title="Gerar código aleatório">
+              Nova
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-lg">
+          Entrar na sala
+        </button>
+
+        <div id="iosJoinTip" class="ios-tip hidden">
+          No iPhone, abra pelo <strong>Safari</strong> para usar o modo janela flutuante (PiP).
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Minimalist Shell -->
+  <div id="appShell" class="app-shell">
+    <!-- Ultra-clean Slim Navigation Rail (Desktop) -->
+    <aside class="app-rail" aria-label="Menu rápido">
+      <button class="rail-logo active" title="DisCAM">
+        <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 15C16 6 5 6 4 13C3 19 13 21 22 16Z" />
+          <path d="M26 15C32 6 43 6 44 13C45 19 35 21 26 16Z" />
+          <path d="M22.5 17.5C19 23 15 27 11 29" />
+          <path d="M25.5 17.5C29 23 33 27 37 29" />
+          <circle cx="24" cy="15.5" r="2.5" fill="currentColor" />
+        </svg>
+      </button>
+      <div class="rail-divider"></div>
+      <button id="railCopyLinkBtn" class="rail-btn" title="Copiar link de convite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      </button>
+      <button id="railSwitchRoomBtn" class="rail-btn" title="Trocar de sala ou nome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Clean Minimalist Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="room-title-wrap">
+          <span class="room-dot"></span>
+          <span id="sidebarRoomName" class="room-title">sala-principal</span>
+        </div>
+        <button id="copyInviteBtn" class="icon-btn" title="Copiar link da sala">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Active Streams -->
+        <section class="sidebar-section">
+          <div class="section-heading">
+            <span>Transmissão</span>
+            <span id="liveCountBadge" class="count-pill">0</span>
+          </div>
+          <div id="streamsList" class="streams-list">
+            <div class="empty-list-msg">Nenhuma tela ativa</div>
+          </div>
+        </section>
+
+        <!-- Participants -->
+        <section class="sidebar-section">
+          <div class="section-heading">
+            <span>Na sala</span>
+            <span id="peerCountBadge" class="count-pill">0</span>
+          </div>
+          <div id="peersList" class="peers-list"></div>
+        </section>
+
+        <!-- Minimal Audio Filter Control (PC Broadcaster Only) -->
+        <section id="audioAgentSection" class="sidebar-section">
+          <div class="section-heading">
+            <span>Áudio da transmissão</span>
+            <span id="agentStatusDot" class="status-dot offline" title="Status do Agente Windows"></span>
+          </div>
+
+          <div class="minimal-panel">
+            <div class="panel-row">
+              <span id="agentStatusTitle" class="panel-title">Agente offline</span>
+              <span id="discordStatusPill" class="mini-pill neutral">Navegador</span>
+            </div>
+            <p id="agentStatusDesc" class="panel-desc">
+              Use <code>localhost:3000</code> com o agente aberto para filtrar o Discord.
+            </p>
+
+            <div class="segmented-grid" role="radiogroup" aria-label="Filtro de áudio">
+              <button type="button" class="mode-chip active" data-audio-mode="exclude-discord">
+                Sem Discord
+              </button>
+              <button type="button" class="mode-chip" data-audio-mode="include-process">
+                1 Janela
+              </button>
+              <button type="button" class="mode-chip" data-audio-mode="browser">
+                Navegador
+              </button>
+              <button type="button" class="mode-chip" data-audio-mode="off">
+                Mudo
+              </button>
+            </div>
+
+            <div id="appPickerWrap" class="app-picker-wrap hidden">
+              <div class="app-picker-row">
+                <select id="appSelect" class="minimal-select">
+                  <option value="0">Selecionar janela...</option>
+                </select>
+                <button type="button" id="refreshAppsBtn" class="icon-btn sm" title="Atualizar janelas">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 2v6h-6" />
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                    <path d="M3 22v-6h6" />
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Minimal Network / TURN Row (PC Only) -->
+        <section id="turnConfigSection" class="sidebar-section">
+          <div class="minimal-panel compact-panel">
+            <div class="panel-row">
+              <div class="inline-status">
+                <span id="turnStatusDot" class="status-dot offline"></span>
+                <span id="turnStatusTitle" class="panel-title">Rede externa (TURN)</span>
+              </div>
+              <button type="button" id="openTurnModalBtn" class="btn-text">Configurar</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Clean User Footer -->
+      <div class="user-dock">
+        <div class="user-dock-info">
+          <div id="selfAvatar" class="avatar">A</div>
+          <div class="user-dock-text">
+            <div id="selfNameDisplay" class="user-dock-name">Convidada</div>
+            <div id="connectionStateText" class="user-dock-status">Conectando...</div>
+          </div>
+        </div>
+        <button id="editRoomBtn" class="icon-btn" title="Alterar nome ou sala">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main id="stageArea" class="stage-area">
+      <!-- Minimal Top Bar -->
+      <header class="stage-topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+          <div class="stage-title-group">
+            <span id="stageLiveBadge" class="live-badge hidden">
+              <span class="live-dot"></span>AO VIVO
+            </span>
+            <span id="stageTitle" class="stage-title">DisCAM</span>
+            <span id="stageDiscordBadge" class="shield-badge hidden" title="Voz do Discord filtrada">
+              Sem eco
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="stageStats" class="stats-pill hidden">720p · 60 FPS</span>
+          <span id="viewerCountPill" class="viewer-pill hidden">0 assistindo</span>
+          <button id="topCopyLinkBtn" class="btn-ghost sm mobile-hide-text" title="Copiar link de convite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>Convidar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Video Viewport -->
+      <div id="videoContainer" class="video-container">
+        <!-- Minimal Editorial Empty State -->
+        <div id="emptyStage" class="empty-stage">
+          <div class="empty-card">
+            <div class="empty-bow-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 15C16 6 5 6 4 13C3 19 13 21 22 16Z" />
+                <path d="M26 15C32 6 43 6 44 13C45 19 35 21 26 16Z" />
+                <path d="M22.5 17.5C19 23 15 27 11 29" />
+                <path d="M25.5 17.5C29 23 33 27 37 29" />
+                <circle cx="24" cy="15.5" r="2.2" fill="currentColor" />
+              </svg>
+            </div>
+            <h2 id="emptyStageTitle">Pronto para transmitir</h2>
+            <p id="emptyStageSubtitle">
+              Compartilhe a tela em baixa latência com filtro automático de voz do Discord.
+            </p>
+            <div class="empty-actions">
+              <button id="heroShareBtn" class="btn-primary btn-lg">
+                Compartilhar tela
+              </button>
+              <button id="heroCopyBtn" class="btn-ghost btn-lg">
+                Copiar link da sala
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remote Viewer Video (iPhone 8 Safari PiP-ready) -->
+        <video
+          id="remoteVideo"
+          class="stage-video hidden"
+          autoplay
+          playsinline
+          webkit-playsinline
+          x-webkit-airplay="allow"
+        ></video>
+
+        <!-- Local Broadcaster Preview -->
+        <video
+          id="localPreviewVideo"
+          class="stage-video hidden"
+          autoplay
+          playsinline
+          muted
+        ></video>
+
+        <!-- Tap-to-Unmute Overlay -->
+        <div id="unmuteOverlay" class="unmute-overlay hidden">
+          <button id="unmuteOverlayBtn" class="unmute-pill-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Ativar som</span>
+          </button>
+        </div>
+
+        <!-- Connecting Overlay -->
+        <div id="connectingOverlay" class="connecting-overlay hidden">
+          <div class="minimal-spinner"></div>
+          <span id="connectingText">Conectando transmissão...</span>
+          <button id="retryWatchBtn" type="button" class="btn-ghost sm light hidden">
+            Reconectar
+          </button>
+        </div>
+
+        <!-- Subtle Broadcaster Preview Pill -->
+        <div id="previewBanner" class="preview-banner hidden">
+          <span>Transmitindo</span>
+          <div class="meter-wrap" title="Nível de áudio enviado">
+            <div class="meter-track">
+              <div id="audioMeterFill" class="meter-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimal Capsule Control Bar -->
+      <footer class="control-dock">
+        <!-- Broadcaster Controls -->
+        <div id="broadcasterControls" class="controls-capsule">
+          <button id="shareToggleBtn" class="dock-btn primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            <span id="shareToggleLabel">Compartilhar</span>
+          </button>
+
+          <button id="switchSourceBtn" class="dock-btn hidden" title="Trocar tela ou janela">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 2.1l4 4-4 4" />
+              <path d="M3 12.2v-2a4 4 0 0 1 4-4h14" />
+              <path d="M7 21.9l-4-4 4-4" />
+              <path d="M21 11.8v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span class="hide-xs">Trocar</span>
+          </button>
+
+          <button id="quickDiscordMuteBtn" class="dock-btn toggle active" title="Filtrar áudio do Discord">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span id="quickDiscordMuteLabel">Sem Discord</span>
+          </button>
+
+          <button id="muteStreamAudioBtn" class="dock-btn hidden" title="Silenciar áudio da transmissão">
+            <span id="muteStreamAudioIcon" class="ico-text">ON</span>
+            <span class="hide-sm" id="muteStreamAudioLabel">Áudio</span>
+          </button>
+
+          <div class="dock-sep hide-xs"></div>
+
+          <div class="preset-group">
+            <select id="qualitySelect" class="minimal-select compact" title="Qualidade">
+              <option value="480p24">480p · 24</option>
+              <option value="480p30">480p · 30</option>
+              <option value="720p24">720p · 24</option>
+              <option value="720p30">720p · 30</option>
+              <option value="720p60" selected>720p · 60</option>
+              <option value="1080p30">1080p · 30</option>
+              <option value="1080p60">1080p · 60</option>
+              <option value="source">Original · 60</option>
+            </select>
+            <select id="contentHintSelect" class="minimal-select compact hide-sm" title="Perfil de imagem">
+              <option value="motion" selected>Fluidez</option>
+              <option value="detail">Nitidez</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Viewer Controls (iPhone 8 + Mobile/Desktop) -->
+        <div id="viewerControls" class="controls-capsule hidden">
+          <button id="pipBtn" class="dock-btn pip-highlight" title="Janela flutuante (Picture-in-Picture)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="15" rx="2" />
+              <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" />
+            </svg>
+            <span id="pipBtnLabel">PiP</span>
+          </button>
+
+          <button id="fullscreenBtn" class="dock-btn" title="Tela cheia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <span class="hide-xs">Tela cheia</span>
+          </button>
+
+          <div class="volume-wrap">
+            <button id="viewerMuteBtn" class="vol-icon-btn" title="Mutar / ativar som">
+              <span id="viewerMuteIcon" class="svg-slot"></span>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="100" value="100" aria-label="Volume" />
+            <button id="boostBtn" class="boost-chip" title="Amplificar som durante chamada no iPhone">
+              +Som
+            </button>
+          </div>
+
+          <button id="fitModeBtn" class="dock-btn" title="Ajustar proporção">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+            </svg>
+            <span class="hide-sm" id="fitModeLabel">Ajustar</span>
+          </button>
+
+          <button id="leaveWatchBtn" class="dock-btn subtle-danger" title="Sair da transmissão">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Minimal TURN Configuration Modal -->
+  <div id="turnModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1>Rede Externa (TURN)</h1>
+        <p>Permite conexão estável via 4G/5G e redes diferentes</p>
+      </div>
+
+      <form id="turnForm" class="join-form">
+        <div class="field-group">
+          <label class="field-label" for="turnProviderSelect">Provedor</label>
+          <select id="turnProviderSelect" class="minimal-select" style="height:42px;">
+            <option value="cloudflare">Cloudflare TURN (São Paulo · Baixa latência)</option>
+            <option value="standard">TURN Padrão (ExpressTURN / Metered)</option>
+          </select>
+        </div>
+
+        <div id="cfTurnFields" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ios-tip">
+            Crie uma chave gratuita em <strong>dash.cloudflare.com → Calls / Realtime → TURN Keys</strong>.
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfKeyIdInput">Turn Token ID</label>
+            <input id="cfKeyIdInput" type="text" placeholder="Token ID" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfApiTokenInput">API Token</label>
+            <input id="cfApiTokenInput" type="password" placeholder="API Token" />
+          </div>
+        </div>
+
+        <div id="stdTurnFields" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field-group">
+            <label class="field-label" for="turnUrlsInput">Servidor TURN</label>
+            <input id="turnUrlsInput" type="text" placeholder="turn:free.expressturn.com:3478" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="turnUserInput">Usuário</label>
+            <input id="turnUserInput" type="text" placeholder="Username" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="turnPassInput">Senha</label>
+            <input id="turnPassInput" type="password" placeholder="Password / Credential" />
+          </div>
+        </div>
+
+        <div id="turnTestResult" class="panel-desc" style="min-height:18px;"></div>
+
+        <div class="room-input-row" style="margin-top:4px;">
+          <button type="submit" class="btn-primary btn-lg" style="flex:1;">Salvar e testar</button>
+          <button type="button" id="closeTurnModalBtn" class="btn-ghost btn-lg">Fechar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DisCAM 1.1 — Painel de Transmissão</title>
+  <link rel="stylesheet" href="/css/panel.css" />
+</head>
+<body>
+  <!-- 100% Full-Viewport Shared Screen Canvas -->
+  <main id="viewport" class="viewport">
+    <video id="localVideo" class="full-video hidden" autoplay playsinline muted></video>
+
+    <!-- GPU Economy Mode Placeholder (when streaming with local preview paused) -->
+    <div id="ecoOverlay" class="eco-overlay hidden">
+      <div class="eco-card">
+        <div class="eco-badge">MODO ECONOMIA ATIVO</div>
+        <h2>Transmitindo em segundo plano</h2>
+        <p>Prévia local pausada para economizar GPU/CPU enquanto você joga. Quem assiste continua vendo normalmente.</p>
+        <button id="resumePreviewBtn" type="button" class="discord-btn secondary">
+          Mostrar prévia novamente
+        </button>
+      </div>
+    </div>
+
+    <!-- Idle Welcome Center Overlay (when not sharing yet) -->
+    <div id="idleOverlay" class="idle-overlay">
+      <div class="idle-card">
+        <div class="idle-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8" />
+            <path d="M12 17v4" />
+            <polygon points="10 7.5 15 10 10 12.5 10 7.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="engine-tag">DisCAM 1.1 · Rust Native Engine</div>
+        <h1>Pronto para compartilhar</h1>
+        <p>Selecione um monitor, janela ou jogo. A tela ocupa 100% do painel com controles flutuantes estilo Discord.</p>
+
+        <div class="quick-profile-row">
+          <div class="input-chip">
+            <label for="nameInput">Seu nome</label>
+            <input id="nameInput" type="text" maxlength="28" value="Host" placeholder="Seu nome" />
+          </div>
+          <div class="input-chip">
+            <label for="roomInput">Sala</label>
+            <input id="roomInput" type="text" maxlength="32" value="sala-principal" placeholder="sala-principal" />
+          </div>
+          <button id="applyRoomBtn" type="button" class="discord-btn secondary" title="Aplicar sala e nome">
+            Salvar
+          </button>
+        </div>
+
+        <div class="idle-actions">
+          <button id="heroShareBtn" type="button" class="discord-btn blurple lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            <span>Selecionar Tela / Jogo</span>
+          </button>
+          <button id="heroCopyLinkBtn" type="button" class="discord-btn secondary lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span id="heroTunnelText">Copiar Link pra Ela</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= FLOATING TOP-LEFT BAR (Room + Live + Tunnel Link) ================= -->
+    <header id="topLeftHud" class="hud-floating top-left">
+      <span id="livePill" class="live-pill hidden">AO VIVO</span>
+      <div class="room-pill" id="roomLabelBtn" title="Clique para editar sala/nome">
+        <span class="hash">#</span>
+        <span id="hudRoomName">sala-principal</span>
+      </div>
+      <span id="discordShieldPill" class="shield-pill" title="Status do filtro WASAPI Rust">
+        Discord Mutado
+      </span>
+      <button id="copyTunnelBtn" type="button" class="hud-icon-pill" title="Copiar link HTTPS da sala para enviar pra ela">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span id="tunnelStatusLabel">Gerando link...</span>
+      </button>
+    </header>
+
+    <!-- ================= FLOATING TOP-RIGHT BAR (Members + Network/TURN) ================= -->
+    <div id="topRightHud" class="hud-floating top-right">
+      <button id="turnBtn" type="button" class="hud-icon-pill" title="Configurar servidor TURN (4G / Rede externa)">
+        <span id="turnDot" class="dot offline"></span>
+        <span>TURN</span>
+      </button>
+
+      <button id="membersToggleBtn" type="button" class="hud-icon-pill active" title="Mostrar/ocultar membros na sala">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span id="memberCountLabel">1</span>
+      </button>
+    </div>
+
+    <!-- Floating Collapsible Discord Members Card -->
+    <aside id="membersPopover" class="floating-popover members-popover">
+      <div class="popover-header">
+        <span>MEMBROS NA SALA</span>
+        <span id="watchingCountTag" class="tiny-tag">0 assistindo</span>
+      </div>
+      <div id="membersList" class="members-list"></div>
+    </aside>
+
+    <!-- Floating Audio Mode Popover (above Discord Mute button) -->
+    <div id="audioPopover" class="floating-popover audio-popover hidden">
+      <div class="popover-header">
+        <span>FONTE DE ÁUDIO (RUST WASAPI)</span>
+        <span id="agentStateTag" class="tiny-tag green">Ativo</span>
+      </div>
+      <div class="audio-modes">
+        <button type="button" class="audio-opt active" data-mode="exclude-discord">
+          <div>
+            <strong>Mutar Discord</strong>
+            <small>Todo o som do PC/Jogo, exceto vozes do Discord</small>
+          </div>
+        </button>
+        <button type="button" class="audio-opt" data-mode="include-process">
+          <div>
+            <strong>Apenas 1 Jogo / Janela</strong>
+            <small>Captura somente o aplicativo selecionado abaixo</small>
+          </div>
+        </button>
+        <button type="button" class="audio-opt" data-mode="browser">
+          <div>
+            <strong>Áudio da Guia (Navegador)</strong>
+            <small>Ideal ao compartilhar guia de filme / YouTube</small>
+          </div>
+        </button>
+        <button type="button" class="audio-opt" data-mode="off">
+          <div>
+            <strong>Sem Áudio</strong>
+            <small>Transmite apenas o vídeo</small>
+          </div>
+        </button>
+      </div>
+
+      <div id="processPickerRow" class="process-picker hidden">
+        <select id="processSelect" class="discord-select">
+          <option value="0">Selecione o jogo/janela...</option>
+        </select>
+        <button id="refreshProcessBtn" type="button" class="icon-sq-btn" title="Atualizar lista">↻</button>
+      </div>
+    </div>
+
+    <!-- ================= FLOATING BOTTOM-CENTER DISCORD CONTROL DOCK ================= -->
+    <footer id="bottomDock" class="hud-floating bottom-center">
+      <!-- Select / Change Screen -->
+      <button id="selectScreenBtn" type="button" class="dock-action blurple" title="Selecionar ou trocar monitor, janela ou jogo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+        </svg>
+        <span id="selectScreenLabel">Selecionar Tela</span>
+      </button>
+
+      <!-- Mute Discord Toggle + Popover Trigger -->
+      <div class="split-pill">
+        <button id="discordMuteBtn" type="button" class="dock-action green-active" title="Ativar/desativar bloqueio de voz do Discord">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span id="discordMuteLabel">Mutar Discord</span>
+        </button>
+        <button id="audioMenuBtn" type="button" class="caret-btn" title="Opções de captura de áudio">▾</button>
+      </div>
+
+      <!-- Stream Audio Mute + Live Meter -->
+      <button id="streamMuteBtn" type="button" class="dock-action" title="Silenciar áudio enviado na stream">
+        <span id="streamMuteLabel">Som ON</span>
+        <div class="mini-meter">
+          <div id="meterBar" class="mini-meter-fill"></div>
+        </div>
+      </button>
+
+      <!-- Quality / FPS Selector -->
+      <select id="qualitySelect" class="dock-select" title="Resolução e FPS">
+        <option value="480p24">480p 24fps</option>
+        <option value="480p30">480p 30fps</option>
+        <option value="720p24">720p 24fps</option>
+        <option value="720p30">720p 30fps</option>
+        <option value="720p60" selected>720p 60fps</option>
+        <option value="1080p30">1080p 30fps</option>
+        <option value="1080p60">1080p 60fps</option>
+        <option value="source">Fonte 60fps</option>
+      </select>
+
+      <select id="hintSelect" class="dock-select" title="Otimização de imagem">
+        <option value="motion" selected>Modo Jogo</option>
+        <option value="detail">Modo Texto</option>
+      </select>
+
+      <!-- GPU Economy Toggle (Pause local preview) -->
+      <button id="ecoToggleBtn" type="button" class="dock-action hidden" title="Pausar prévia local para gastar menos GPU/CPU">
+        <span>Economia GPU</span>
+      </button>
+
+      <!-- Stop Stream Red Button -->
+      <button id="stopStreamBtn" type="button" class="dock-action danger hidden" title="Encerrar transmissão">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        <span>Encerrar</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- TURN Settings Modal -->
+  <div id="turnModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Servidor TURN (4G / Rede Externa)</h3>
+      <form id="turnForm" class="modal-form">
+        <label>Provedor</label>
+        <select id="turnProvider" class="discord-select">
+          <option value="cloudflare">Cloudflare TURN (São Paulo ~15ms — 1TB Grátis)</option>
+          <option value="standard">TURN Padrão (ExpressTURN / Metered)</option>
+        </select>
+
+        <div id="cfFields" class="field-stack hidden">
+          <label>Turn Token ID</label>
+          <input id="cfKeyId" type="text" placeholder="Token ID da Cloudflare" />
+          <label>API Token</label>
+          <input id="cfToken" type="password" placeholder="API Token da Cloudflare" />
+        </div>
+
+        <div id="stdFields" class="field-stack">
+          <label>URL TURN</label>
+          <input id="turnUrls" type="text" placeholder="turn:free.expressturn.com:3478" />
+          <label>Username</label>
+          <input id="turnUser" type="text" placeholder="Username" />
+          <label>Password</label>
+          <input id="turnPass" type="password" placeholder="Password" />
+        </div>
+
+        <div id="turnMsg" class="turn-msg"></div>
+
+        <div class="modal-actions">
+          <button type="submit" class="discord-btn blurple">Salvar e Testar</button>
+          <button id="closeTurnBtn" type="button" class="discord-btn secondary">Fechar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastArea" class="toast-area"></div>
+
+  <script type="module" src="/js/panel.js"></script>
+</body>
+</html>

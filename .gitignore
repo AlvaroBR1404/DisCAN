@@ -1,0 +1,34 @@
+# ---- Segredos / configuracao local (NUNCA subir) ----
+turn-config.json
+.env
+.env.*
+*.pem
+*.key
+
+# ---- Binarios e pacotes gerados ----
+DisCAM-Panel.exe
+cloudflared.exe
+*.exe
+*.zip
+*.7z
+
+# ---- Logs e dados de execucao ----
+*.log
+discam-crash.log
+.panel-runtime/
+
+# ---- Build / dependencias ----
+node_modules/
+audio-agent/bin/
+audio-agent/obj/
+rust-panel/target/
+rust-native/target/
+target/
+
+# ---- Sistema / editor ----
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
