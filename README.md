@@ -21,14 +21,14 @@ O DisCAM transmite sua tela (ou uma janela/jogo) do PC para quem abrir um link n
 - [Licença](#licença)
 
 ## Recursos
-- 🖥️ **Painel 100% nativo em Rust** (Win32): sem Electron, sem Chromium, sem WebView. ~1–18 MB de RAM em espera e ~100 MB transmitindo.
-- 🎞️ **Captura por GPU** (DXGI Desktop Duplication) de monitores ou janelas, com cursor do mouse real.
-- 🎬 **Encoder H.264 por hardware** (Windows Media Foundation, Constrained Baseline, baixa latência).
-- 🔇 **Áudio isolado**: WASAPI Process Loopback exclui o `Discord.exe` (ou captura só um jogo) e codifica em **Opus** estéreo 48 kHz.
-- 📱 **Espectador sem instalação**: site web em `public/`, com PiP, ajuste de volume e qualidade.
-- 🌐 **Link HTTPS automático** via Cloudflare Quick Tunnel (grátis, sem abrir portas no roteador).
-- 🔁 **TURN opcional** (ExpressTURN ou Cloudflare Realtime) para redes 4G/5G/CGNAT.
-- 📉 Presets de `480p/24` até `1080p/60` e **Modo Economia** (pausa a prévia local).
+- **Painel 100% nativo em Rust** (Win32): sem Electron, sem Chromium, sem WebView. ~1–18 MB de RAM em espera e ~100 MB transmitindo.
+- **Captura por GPU** (DXGI Desktop Duplication) de monitores ou janelas, com cursor do mouse real.
+- **Encoder H.264 por hardware** (Windows Media Foundation, Constrained Baseline, baixa latência).
+- **Áudio isolado**: WASAPI Process Loopback exclui o `Discord.exe` (ou captura só um jogo) e codifica em **Opus** estéreo 48 kHz.
+- **Espectador sem instalação**: site web em `public/`, com PiP, ajuste de volume e qualidade.
+- **Link HTTPS automático** via Cloudflare Quick Tunnel (grátis, sem abrir portas no roteador).
+- **TURN opcional** (ExpressTURN ou Cloudflare Realtime) para redes 4G/5G/CGNAT.
+- Presets de `480p/24` até `1080p/60` e **Modo Economia** (pausa a prévia local).
 - 🗕 Minimiza para a **bandeja do sistema** mantendo a transmissão.
 
 ## Como funciona
